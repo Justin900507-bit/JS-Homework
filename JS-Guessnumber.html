@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猜炸彈數字遊戲</title>
+    <style>
+        body {
+            font-family: Arial, "微軟正黑體", sans-serif;
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        input {
+            padding: 8px;
+            font-size: 16px;
+            width: 150px;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        #message {
+            margin: 20px 0;
+            font-size: 18px;
+            min-height: 30px;
+        }
+        #range {
+            margin: 20px 0;
+            font-size: 20px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        #history {
+            margin-top: 20px;
+            text-align: left;
+            border: 1px solid #ccc;
+            padding: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .bomb {
+            color: red;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body>
+    <h1>💣 猜炸彈數字遊戲</h1>
+    <p>電腦已產生 1-99 之間的炸彈數字，請小心猜測！</p>
+    
+    <div id="range">範圍：1 ~ 99</div>
+    
+    <input type="number" id="guessInput" min="1" max="99" placeholder="輸入數字">
+    <br>
+    <button onclick="checkGuess()">猜測</button>
+    <button onclick="showAnswer()">看答案</button>
+    <button onclick="startNewGame()">重新開始</button>
+    
+    <div id="message"></div>
+    
+    <div id="history">
+        <strong>猜測記錄：</strong>
+        <div id="historyList"></div>
+    </div>
+
+    <script>
+        let answer = 0;
+        let minRange = 1;
+        let maxRange = 99;
+        let attempts = 0;
+
+        // 遊戲初始化
+        function startNewGame() {
+            answer = Math.floor(Math.random() * 99) + 1;
+            minRange = 1;
+            maxRange = 99;
+            attempts = 0;
+            document.getElementById('guessInput').value = '';
+            document.getElementById('message').textContent = '遊戲開始！請猜測炸彈數字';
+            document.getElementById('message').style.color = 'black';
+            document.getElementById('range').textContent = `範圍：${minRange} ~ ${maxRange}`;
+            document.getElementById('historyList').innerHTML = '';
+            document.getElementById('guessInput').disabled = false;
+        }
+
+        // 檢查猜測
+        function checkGuess() {
+            let guess = parseInt(document.getElementById('guessInput').value);
+            let messageDiv = document.getElementById('message');
+            let rangeDiv = document.getElementById('range');
+            
+            // 驗證輸入
+            if (isNaN(guess)) {
+                messageDiv.textContent = '請輸入數字！';
+                messageDiv.style.color = 'black';
+                return;
+            }
+            
+            if (guess < minRange || guess > maxRange) {
+                messageDiv.textContent = `請輸入 ${minRange} 到 ${maxRange} 之間的數字！`;
+                messageDiv.style.color = 'orange';
+                return;
+            }
+            
+            attempts++;
+            
+            // 記錄到歷史
+            let historyList = document.getElementById('historyList');
+            let record = document.createElement('div');
+            
+            // 檢查是否猜中炸彈
+            if (guess === answer) {
+                record.innerHTML = `第 ${attempts} 次：<span class="bomb">${guess} 💥 炸彈！</span>`;
+                historyList.appendChild(record);
+                
+                messageDiv.innerHTML = `<span class="bomb">💥 BOOM！你踩到炸彈了！</span><br>炸彈數字是 ${answer}，共猜了 ${attempts} 次`;
+                messageDiv.style.color = 'red';
+                document.getElementById('guessInput').disabled = true;
+            } else if (guess < answer) {
+                // 數字太小，更新下限
+                minRange = guess + 1;
+                record.textContent = `第 ${attempts} 次：${guess} (太小)`;
+                historyList.appendChild(record);
+                
+                rangeDiv.textContent = `範圍：${minRange} ~ ${maxRange}`;
+                messageDiv.textContent = `太小了！請猜 ${minRange} 到 ${maxRange} 之間的數字`;
+                messageDiv.style.color = 'blue';
+            } else {
+                // 數字太大，更新上限
+                maxRange = guess - 1;
+                record.textContent = `第 ${attempts} 次：${guess} (太大)`;
+                historyList.appendChild(record);
+                
+                rangeDiv.textContent = `範圍：${minRange} ~ ${maxRange}`;
+                messageDiv.textContent = `太大了！請猜 ${minRange} 到 ${maxRange} 之間的數字`;
+                messageDiv.style.color = 'blue';
+            }
+            
+            // 清空輸入框
+            document.getElementById('guessInput').value = '';
+        }
+
+        // 看答案功能
+        function showAnswer() {
+            let messageDiv = document.getElementById('message');
+            messageDiv.textContent = `💣 炸彈數字是：${answer}`;
+            messageDiv.style.color = 'red';
+        }
+
+        // 支援 Enter 鍵
+        document.getElementById('guessInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkGuess();
+            }
+        });
+
+        // 頁面載入時開始遊戲
+        window.onload = startNewGame;
+    </script>
+</body>
+</html>
